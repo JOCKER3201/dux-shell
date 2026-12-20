@@ -62,6 +62,7 @@ function create(id, name) {
         magnificationScale: 130,
         magnificationProfile: DEFAULT_MAGNIFICATION_PROFILE,
         magnificationExpand: false,
+        hoverBounce: true,
         order: [],
         widgets: [
             {

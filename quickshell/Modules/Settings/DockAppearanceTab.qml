@@ -194,7 +194,7 @@ Item {
                 iconName: "auto_awesome"
                 title: I18n.tr("Visual effects")
                 settingKey: "dockVisualEffects"
-                tags: ["dock", "indicator", "running", "active", "colorize", "highlight"]
+                tags: ["dock", "indicator", "running", "active", "colorize", "highlight", "hover", "bounce", "animation"]
 
                 SettingsToggleRow {
                     text: I18n.tr("Indicators")
@@ -246,6 +246,12 @@ Item {
                             })]
                     currentMode: dock.appsValue("appsDockActiveColorMode")
                     onModeSelected: mode => dock.setAppsOption("appsDockActiveColorMode", mode)
+                }
+
+                SettingsToggleRow {
+                    text: I18n.tr("Bounce on hover", "dock setting: nudge an icon away from the screen edge while the pointer is over it")
+                    checked: dock.config?.hoverBounce ?? true
+                    onToggled: checked => dock.setOption("hoverBounce", checked)
                 }
             }
         }

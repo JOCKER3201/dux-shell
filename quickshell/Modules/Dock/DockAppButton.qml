@@ -444,6 +444,7 @@ Item {
         hovered: root.isHovered
         suppressed: mouseArea.pressed || root.dragging
         barHosted: root.dockApps?.barHosted ?? false
+        allowed: root.options?.hoverBounce ?? true
         position: root.options.position
         distance: root.actualIconSize
     }
