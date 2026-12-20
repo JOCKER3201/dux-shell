@@ -250,7 +250,11 @@ function hyprlandListedWorkspaces(raw, screenName, followFocus, occupiedOnly) {
     if (!occupiedOnly)
         return workspaces.map(hyprlandRecord);
     const currentKey = hyprlandCurrentId(raw, screenName, followFocus);
-    return workspaces.filter(ws => hyprlandKey(ws) === currentKey || hyprlandWorkspaceOccupied(raw.toplevels, ws)).map(hyprlandRecord);
+    // A workspace a monitor shows stays listed even when empty. When a focused layer lets go
+    // of the keyboard, Hyprland hands focus to the last window, possibly on another monitor,
+    // and straight back; keying on the focused workspace alone dropped and re-added it.
+    const shown = new Set((raw.monitors || []).map(monitor => hyprlandKey(monitor.activeWorkspace)).filter(key => key !== ""));
+    return workspaces.filter(ws => hyprlandKey(ws) === currentKey || shown.has(hyprlandKey(ws)) || hyprlandWorkspaceOccupied(raw.toplevels, ws)).map(hyprlandRecord);
 }
 
 function hyprlandRuleIds(workspaceString) {
