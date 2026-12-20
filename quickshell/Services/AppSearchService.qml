@@ -797,18 +797,29 @@ Singleton {
         return Array.from(mappedCategories);
     }
 
-    property var categoryIcons: ({
-            "All": "apps",
-            "Media": "music_video",
+    // Category labels are translated, so icons are keyed by freedesktop category and
+    // reach their label through _categoryMap.
+    readonly property var _categoryTypeIcons: ({
+            "AudioVideo": "music_video",
             "Development": "code",
-            "Games": "sports_esports",
+            "Education": "school",
+            "Game": "sports_esports",
             "Graphics": "photo_library",
-            "Internet": "web",
+            "Network": "web",
             "Office": "content_paste",
+            "Science": "science",
             "Settings": "settings",
             "System": "host",
-            "Utilities": "build"
+            "Utility": "build"
         })
+
+    readonly property var categoryIcons: {
+        const icons = {};
+        icons[I18n.tr("All")] = "apps";
+        for (const type in _categoryTypeIcons)
+            icons[_categoryMap[type]] = _categoryTypeIcons[type];
+        return icons;
+    }
 
     function getCategoryIcon(category) {
         // Check if it's a plugin category
@@ -823,7 +834,8 @@ Singleton {
         if (_cachedCategories)
             return _cachedCategories;
 
-        const categories = new Set([I18n.tr("All")]);
+        const all = I18n.tr("All");
+        const categories = new Set();
         for (const app of applications) {
             const appCategories = getCategoriesForApp(app);
             appCategories.forEach(cat => categories.add(cat));
@@ -834,7 +846,9 @@ Singleton {
             appCategories.forEach(cat => categories.add(cat));
         }
 
-        _cachedCategories = Array.from(categories).sort();
+        // "All" leads whatever a translation sorts it under; the rest follow the locale's order.
+        categories.delete(all);
+        _cachedCategories = [all].concat(Array.from(categories).sort((a, b) => a.localeCompare(b)));
         return _cachedCategories;
     }
 

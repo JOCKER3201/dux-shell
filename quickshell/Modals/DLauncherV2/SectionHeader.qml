@@ -22,7 +22,7 @@ Item {
     property Item popupAboveItem: null
     property Item focusReturnTarget: null
     property var transientSurfaceTracker: null
-    readonly property bool hasAppCategories: section?.id === "apps" && (controller?.appCategories?.length ?? 0) > 0
+    readonly property bool hasAppCategories: section?.id === "apps" && (controller?.appCategories?.length ?? 0) > 0 && !(controller?.appCategoriesInRail ?? false)
     readonly property var viewModes: [
         {
             mode: "list",

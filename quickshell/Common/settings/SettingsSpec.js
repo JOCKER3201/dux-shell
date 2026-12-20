@@ -1009,6 +1009,12 @@ var LOCAL_SPEC = {
     dankLauncherV2Fullscreen: {
         def: false
     },
+    dankLauncherV2CategoryRail: {
+        def: true
+    },
+    dankLauncherV2AppsOnly: {
+        def: true
+    },
     dankLauncherV2ShowSourceBadges: {
         def: true
     },

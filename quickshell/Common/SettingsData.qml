@@ -535,6 +535,8 @@ Singleton {
     property string umbrielOverviewLauncherStyle: Spec.SPEC.umbrielOverviewLauncherStyle.def
     property string dankLauncherV2Size: Spec.SPEC.dankLauncherV2Size.def
     property bool dankLauncherV2Fullscreen: Spec.SPEC.dankLauncherV2Fullscreen.def
+    property bool dankLauncherV2CategoryRail: Spec.SPEC.dankLauncherV2CategoryRail.def
+    property bool dankLauncherV2AppsOnly: Spec.SPEC.dankLauncherV2AppsOnly.def
     property bool dankLauncherV2ShowSourceBadges: Spec.SPEC.dankLauncherV2ShowSourceBadges.def
     property bool dankLauncherV2ShowAppIcons: Spec.SPEC.dankLauncherV2ShowAppIcons.def
     property bool dankLauncherV2ShowAppDescriptions: Spec.SPEC.dankLauncherV2ShowAppDescriptions.def

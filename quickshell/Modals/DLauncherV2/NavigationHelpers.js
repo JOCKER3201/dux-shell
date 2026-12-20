@@ -45,7 +45,8 @@ function getSectionBounds(flatModel, sectionId) {
     };
 }
 
-// columnScale > 1 (a fullscreen launcher) keeps the cell size and adds columns.
+// A columnScale other than 1 (a fullscreen launcher, a category list beside the results)
+// keeps the cell size and adds or drops columns.
 function getGridColumns(viewMode, gridColumns, iconColumns, columnScale) {
     var columns;
     switch (viewMode) {
@@ -62,7 +63,7 @@ function getGridColumns(viewMode, gridColumns, iconColumns, columnScale) {
         // A row is one line of any length, so Up/Down always leave it
         return viewMode === "row" ? 1e9 : 1;
     }
-    return columnScale > 1 ? Math.max(columns, Math.floor(columns * columnScale)) : columns;
+    return columnScale > 0 && columnScale !== 1 ? Math.max(1, Math.floor(columns * columnScale + 1e-6)) : columns;
 }
 
 function calculateNextIndex(flatModel, selectedFlatIndex, sectionId, viewMode, gridColumns, getSectionViewModeFn, iconColumns, columnScale) {

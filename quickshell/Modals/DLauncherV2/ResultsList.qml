@@ -20,6 +20,8 @@ Item {
     property int gridColumns: controller?.gridColumns ?? 4
     readonly property int iconColumns: controller?.iconColumns ?? 0
     property bool leadingSectionHeaderAtBottom: false
+    // The results sit on one card, so tiles and list rows draw no surface of their own.
+    property bool tilesOnCard: false
     property bool showEmptyState: true
     property var _visualModel: ({
             rows: [],
@@ -40,7 +42,11 @@ Item {
     property bool _instantStrip: false
     // A freshly opened launcher starts at the top instead of keeping the last session's rows in place
     property bool _scrollReset: false
-    readonly property bool _bottomSectionHeaderActive: leadingSectionHeaderAtBottom && (controller?.sections?.length ?? 0) > 0
+    // The category list beside the results heads the apps section, so it gets no header row.
+    function _sectionHeaderHidden(sectionId) {
+        return sectionId === "apps" && (controller?.appCategoriesInRail ?? false);
+    }
+    readonly property bool _bottomSectionHeaderActive: leadingSectionHeaderAtBottom && (controller?.sections?.length ?? 0) > 0 && !_sectionHeaderHidden(controller.sections[0].id)
 
     readonly property real contentHeight: _visualModel.height
     readonly property int _densityLevel: Theme.densityLevel
@@ -395,7 +401,7 @@ Item {
             var sectionId = section.id;
 
             var isDmenuSection = sectionId === "dmenu" || sectionId.indexOf("dmenu:") === 0;
-            var showsHeader = !isDmenuSection || (section.title && section.title.length > 0);
+            var showsHeader = (!isDmenuSection || (section.title && section.title.length > 0)) && !root._sectionHeaderHidden(sectionId);
             if (showsHeader && (!root._bottomSectionHeaderActive || s > 0)) {
                 if (rows.length > 0) {
                     cumHeights.push(cumY);
@@ -822,7 +828,7 @@ Item {
                 }
 
                 Loader {
-                    active: delegateRoot.rowType === "list_item"
+                    active: delegateRoot.rowType === "list_item" && !root.tilesOnCard
                     sourceComponent: Rectangle {
                         parent: mainListView.contentItem
                         x: delegateRoot.x
@@ -1226,7 +1232,7 @@ Item {
                                     width: gridCellDelegate.width - LauncherMetrics.tileGap
                                     height: delegateRoot.height - LauncherMetrics.tileGap
                                     z: -1
-                                    visible: delegateRoot.visible && !gridCellDelegate.isBare
+                                    visible: delegateRoot.visible && !gridCellDelegate.isBare && !root.tilesOnCard
                                     color: Theme.foregroundColor(Theme.cardSurface, Theme.isFloatingWindow(root))
                                     border.width: Theme.layerOutlineWidth
                                     border.color: Theme.outlineMedium

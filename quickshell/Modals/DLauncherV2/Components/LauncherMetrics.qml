@@ -18,6 +18,7 @@ Singleton {
     readonly property real tileContentPad: tileLabelBlockHeight - tileLabelBaseline + Theme.spacingXS
     readonly property real tileImageRatio: Theme.launcherImageRatio
     readonly property real rowCardMinWidth: tileSize * 1.5
+    readonly property real categoryRailWidth: tileSize * 2.625
     readonly property real rowCardGap: Theme.spacingS
     readonly property real rowCardExpandedSpan: 2.5
     // A free-spinning or high-resolution wheel keeps sending notches; one burst moves one card

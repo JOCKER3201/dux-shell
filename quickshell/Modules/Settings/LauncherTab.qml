@@ -207,6 +207,26 @@ Item {
                     onToggled: checked => SettingsData.set("dankLauncherV2Fullscreen", checked)
                 }
 
+                SettingsToggleRow {
+                    settingKey: "dankLauncherV2CategoryRail"
+                    tags: ["launcher", "categories", "category", "sidebar", "list", "dropdown", "apps"]
+                    enabled: !root.spotlightIgnoresSize
+                    text: I18n.tr("Categories beside the results")
+                    description: I18n.tr("App categories as a list next to the results instead of a dropdown; on the right when the launcher emerges from the right edge", "launcher category list toggle description")
+                    checked: SettingsData.dankLauncherV2CategoryRail
+                    onToggled: checked => SettingsData.set("dankLauncherV2CategoryRail", checked)
+                }
+
+                SettingsToggleRow {
+                    settingKey: "dankLauncherV2AppsOnly"
+                    tags: ["launcher", "apps", "only", "files", "plugins", "modes", "footer"]
+                    enabled: !root.spotlightIgnoresSize
+                    text: I18n.tr("Apps only")
+                    description: I18n.tr("Search applications only: no files, plugin triggers, mode chips or footer", "launcher apps only toggle description")
+                    checked: SettingsData.dankLauncherV2AppsOnly
+                    onToggled: checked => SettingsData.set("dankLauncherV2AppsOnly", checked)
+                }
+
                 SettingsSliderRow {
                     settingKey: "appLauncherGridColumns"
                     tags: ["launcher", "grid", "columns", "layout"]
@@ -234,7 +254,7 @@ Item {
                     tags: ["launcher", "footer", "hints", "shortcuts", "modes", "filters"]
                     text: I18n.tr("Show footer")
                     checked: SettingsData.dankLauncherV2ShowFooter
-                    enabled: SettingsData.dankLauncherV2Size !== "micro" && (!root.fullLauncherUnused || root.overviewLauncherFullStyle)
+                    enabled: SettingsData.dankLauncherV2Size !== "micro" && !SettingsData.dankLauncherV2AppsOnly && (!root.fullLauncherUnused || root.overviewLauncherFullStyle)
                     onToggled: checked => SettingsData.set("dankLauncherV2ShowFooter", checked)
                 }
 

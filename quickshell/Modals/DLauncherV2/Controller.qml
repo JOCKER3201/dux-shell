@@ -43,6 +43,10 @@ Item {
     property int iconColumns: SettingsData.appLauncherIconColumns
     // Above 1 the launcher is wider than its chosen size (fullscreen) and grids gain columns.
     property real columnScale: 1
+    // The launcher lists the app categories beside the results; section headers drop their dropdown.
+    property bool appCategoriesInRail: false
+    // Apps only: the session stays in apps mode, without files, plugin triggers or mode changes.
+    property bool appsOnly: false
     property int viewModeVersion: 0
     property string viewModeContext: "spotlight"
     property bool forceLinearNavigation: false
@@ -725,7 +729,7 @@ Item {
             return;
         }
 
-        if (query.startsWith("/")) {
+        if (query.startsWith("/") && !appsOnly) {
             var prefix = Utils.parseFileSearchPrefix(query);
             var explicitType = prefix && prefix.type !== null ? prefix.type : null;
             var targetType = explicitType !== null ? explicitType : (SessionData.launcherLastFileSearchType || "all");
@@ -740,7 +744,7 @@ Item {
         }
 
         var filesInAll = searchMode === "all" && (SettingsData.dankLauncherV2IncludeFilesInAll || SettingsData.dankLauncherV2IncludeFoldersInAll);
-        if (searchMode !== "plugins" && (searchMode === "files" || query.startsWith("/") || filesInAll) && query.length > 0) {
+        if (!appsOnly && searchMode !== "plugins" && (searchMode === "files" || query.startsWith("/") || filesInAll) && query.length > 0) {
             fileSearchDebounce.restart();
         }
     }
@@ -749,6 +753,8 @@ Item {
         if (searchMode === "dmenu") {
             return;
         }
+        if (appsOnly && mode !== "apps")
+            return;
         if (searchMode === mode) {
             if (mode === "files" && fileTypeOverride !== undefined && fileSearchType !== fileTypeOverride) {
                 fileSearchType = fileTypeOverride;
@@ -788,7 +794,7 @@ Item {
     }
 
     function cycleMode(reverse = false) {
-        if (searchMode === "dmenu")
+        if (searchMode === "dmenu" || appsOnly)
             return;
         var modes = ["all", "apps", "files", "plugins"];
         var currentIndex = modes.indexOf(searchMode);
@@ -867,7 +873,7 @@ Item {
         selectedFlatIndex = 0;
         selectedItem = null;
         _queryDrivenSearch = false;
-        searchMode = mode;
+        searchMode = appsOnly ? "apps" : mode;
         if (query) {
             setSearchQuery(query);
             return;
@@ -2287,7 +2293,7 @@ Item {
     }
 
     function detectTrigger(query) {
-        if (!query || query.length === 0)
+        if (!query || query.length === 0 || appsOnly)
             return {
                 pluginId: null,
                 query: query

@@ -19,6 +19,19 @@ FocusScope {
     property string viewModeContext: "spotlight"
     property alias searchField: searchField
     property alias controller: controller
+    // App categories sit in a list beside the results instead of a dropdown, on the
+    // right when a connected launcher emerges from the right edge, else on the left.
+    readonly property bool categoryRailShown: SettingsData.dankLauncherV2CategoryRail && controller.searchMode !== "dmenu" && controller.appCategories.length > 0
+    // The results get a matching card next to the category card.
+    readonly property bool tilesOnCard: categoryRailShown
+    // Grid tiles sit half a tile gap inside their cells; the card pads by that much less,
+    // so tiles start as far in as the category rows.
+    readonly property real resultsCardPadding: {
+        void (controller.viewModeVersion);
+        return controller.getSectionViewMode("apps") === "list" ? Theme.spacingXS : Theme.spacingXS - LauncherMetrics.tileGap / 2;
+    }
+    readonly property bool categoryRailOnRight: (root.parentModal?.frameOwnsConnectedChrome ?? false) && root.parentModal?.resolvedConnectedBarSide === "right"
+    readonly property real resultsWidthShare: categoryRailShown && resultsSlot.width > 0 ? Math.max(0.2, resultsList.width / resultsSlot.width) : 1
     property alias resultsList: resultsList
     property alias actionPanel: actionPanel
     readonly property alias activeContextMenu: contextMenu
@@ -72,7 +85,9 @@ FocusScope {
         id: controller
         active: root.parentModal ? (root.parentModal.spotlightOpen || root.parentModal.isClosing) : true
         retainResultsOnClose: !SettingsData.dankLauncherV2UnloadOnClose
-        columnScale: root.parentModal?.launcherColumnScale ?? 1
+        columnScale: (root.parentModal?.launcherColumnScale ?? 1) * root.resultsWidthShare
+        appCategoriesInRail: root.categoryRailShown
+        appsOnly: SettingsData.dankLauncherV2AppsOnly
         viewModeContext: root.viewModeContext
 
         onItemExecuted: {
@@ -308,7 +323,7 @@ FocusScope {
             id: footerBar
             readonly property bool _connectedBottomEmerge: (root.parentModal?.frameOwnsConnectedChrome ?? false) && (root.parentModal?.resolvedConnectedBarSide === "bottom")
             readonly property bool _connectedArcAtFooter: _connectedBottomEmerge && !(root.parentModal?.launcherArcExtenderActive ?? false)
-            readonly property bool showFooter: LauncherMetrics.footerShown(SettingsData.dankLauncherV2Size) && controller.searchMode !== "dmenu"
+            readonly property bool showFooter: LauncherMetrics.footerShown(SettingsData.dankLauncherV2Size) && controller.searchMode !== "dmenu" && !controller.appsOnly
             readonly property int edgeInset: root.parentModal?.paintedBorderWidth ?? Theme.outlineWidth
             readonly property var modes: [
                 {
@@ -706,11 +721,39 @@ FocusScope {
                     return root.parentModal.isClosing ? 0 : 1;
                 }
 
+                Loader {
+                    id: categoryRail
+                    active: root.categoryRailShown
+                    visible: active
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.left: root.categoryRailOnRight ? undefined : parent.left
+                    anchors.right: root.categoryRailOnRight ? parent.right : undefined
+                    width: active ? LauncherMetrics.categoryRailWidth : 0
+                    sourceComponent: CategoryRail {
+                        controller: root.controller
+                        focusReturnTarget: searchField
+                    }
+                }
+
+                LauncherCard {
+                    id: resultsCard
+                    visible: root.tilesOnCard
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.left: categoryRail.active && !root.categoryRailOnRight ? categoryRail.right : parent.left
+                    anchors.right: categoryRail.active && root.categoryRailOnRight ? categoryRail.left : parent.right
+                    anchors.leftMargin: categoryRail.active && !root.categoryRailOnRight ? Theme.spacingM : 0
+                    anchors.rightMargin: categoryRail.active && root.categoryRailOnRight ? Theme.spacingM : 0
+                }
+
                 ResultsList {
                     id: resultsList
                     focusReturnTarget: searchField
                     keyForwardTargets: [root]
-                    anchors.fill: parent
+                    anchors.fill: resultsCard
+                    anchors.margins: root.tilesOnCard ? root.resultsCardPadding : 0
+                    tilesOnCard: root.tilesOnCard
                     resizing: actionPanel.animating
                     controller: root.controller
                     leadingSectionHeaderAtBottom: contentHolder.inverted
