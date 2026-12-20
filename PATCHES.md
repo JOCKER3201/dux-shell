@@ -47,6 +47,17 @@ untouched.
    and back when Hyprland moved focus to another monitor for a moment (it
    does that when the launcher lets go of the keyboard), and it disappeared
    while another monitor had focus.
+8. `08-launcher-apps-and-categories.patch`: two new launcher options under
+   Launcher > Appearance, both on by default. "Categories beside the
+   results" (`dankLauncherV2CategoryRail`) shows the app categories as one
+   full-height card of rows next to the results, in place of the section
+   header and its dropdown: on the right when a connected launcher emerges
+   from the right edge, else on the left; grids keep their tile size by
+   dropping columns for it, and the results sit on a matching card. "Apps
+   only" (`dankLauncherV2AppsOnly`) keeps the launcher in apps mode,
+   without file search, plugin triggers, mode switching or the footer. In
+   every language, the category list also starts with "All" and every
+   category has its own icon. Needs patch 4.
 
 ## patch.sh
 
