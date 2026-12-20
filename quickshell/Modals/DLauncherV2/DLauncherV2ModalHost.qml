@@ -120,7 +120,7 @@ Item {
             return 0;
         const band = Math.max(SettingsData.frameEdgeInsetForSide(effectiveScreen, side), ShellLayout.edge(effectiveScreen, side)?.reservation ?? 0);
         // A connected launcher retracts the dock on its own edge and covers that space too.
-        const dockRetracts = frameOwnsConnectedChrome && resolvedConnectedBarSide === side;
+        const dockRetracts = _dockBlocksEmergence && resolvedConnectedBarSide === side;
         const dock = SettingsData.dockOccupiesSide(effectiveScreen, side) && !dockRetracts ? SettingsData.dockReservationForEdge(effectiveScreen, side) : 0;
         return band + dock;
     }
@@ -148,7 +148,10 @@ Item {
         return SettingsData.dockOccupiesSide(root.effectiveScreen, side);
     }
 
-    readonly property bool _dockBlocksEmergence: frameOwnsConnectedChrome && _dockOccupiesSide(resolvedConnectedBarSide)
+    // With frameLauncherBesideDock a dock that reserves space stays on the launcher's
+    // edge and the launcher emerges from the dock's inner edge; otherwise the dock retracts.
+    readonly property real _besideDockInset: frameOwnsConnectedChrome && SettingsData.frameLauncherBesideDock && _dockOccupiesSide(resolvedConnectedBarSide) ? SettingsData.dockReservationForEdge(effectiveScreen, resolvedConnectedBarSide) : 0
+    readonly property bool _dockBlocksEmergence: frameOwnsConnectedChrome && _dockOccupiesSide(resolvedConnectedBarSide) && _besideDockInset <= 0
 
     function _frameEdgeInset(side) {
         if (!effectiveScreen || !frameConnected)
@@ -167,8 +170,8 @@ Item {
             {
                 const insetL = SettingsData.frameEdgeInsetForSide(effectiveScreen, "left");
                 const insetR = SettingsData.frameEdgeInsetForSide(effectiveScreen, "right");
-                const insetT = SettingsData.frameEdgeInsetForSide(effectiveScreen, "top");
-                const insetB = SettingsData.frameEdgeInsetForSide(effectiveScreen, "bottom");
+                const insetT = SettingsData.frameEdgeInsetForSide(effectiveScreen, "top") + (resolvedConnectedBarSide === "top" ? _besideDockInset : 0);
+                const insetB = SettingsData.frameEdgeInsetForSide(effectiveScreen, "bottom") + (resolvedConnectedBarSide === "bottom" ? _besideDockInset : 0);
                 const usable = Math.max(0, screenWidth - insetL - insetR);
                 const usableH = Math.max(0, screenHeight - insetT - insetB);
                 return {
@@ -183,7 +186,7 @@ Item {
                 const insetB = SettingsData.frameEdgeInsetForSide(effectiveScreen, "bottom");
                 const usable = Math.max(0, screenHeight - insetT - insetB);
                 return {
-                    "x": resolvedConnectedBarSide === "left" ? SettingsData.frameEdgeInsetForSide(effectiveScreen, "left") : screenWidth - modalWidth - SettingsData.frameEdgeInsetForSide(effectiveScreen, "right"),
+                    "x": resolvedConnectedBarSide === "left" ? SettingsData.frameEdgeInsetForSide(effectiveScreen, "left") + _besideDockInset : screenWidth - modalWidth - SettingsData.frameEdgeInsetForSide(effectiveScreen, "right") - _besideDockInset,
                     "y": insetT + Math.max(0, (usable - modalHeight) / 2)
                 };
             }
@@ -257,15 +260,15 @@ Item {
     readonly property real _connectedChromeY: {
         if (!launcherArcExtenderActive)
             return alignedY;
-        return resolvedConnectedBarSide === "top" ? Theme.snap(SettingsData.frameEdgeInsetForSide(effectiveScreen, "top"), dpr) : alignedY;
+        return resolvedConnectedBarSide === "top" ? Theme.snap(SettingsData.frameEdgeInsetForSide(effectiveScreen, "top") + _besideDockInset, dpr) : alignedY;
     }
     readonly property real _connectedChromeHeight: {
         if (!launcherArcExtenderActive)
             return alignedHeight;
         if (resolvedConnectedBarSide === "top")
-            return Theme.snap(Math.max(alignedHeight, alignedY + alignedHeight - SettingsData.frameEdgeInsetForSide(effectiveScreen, "top")), dpr);
+            return Theme.snap(Math.max(alignedHeight, alignedY + alignedHeight - SettingsData.frameEdgeInsetForSide(effectiveScreen, "top") - _besideDockInset), dpr);
         if (resolvedConnectedBarSide === "bottom")
-            return Theme.snap(Math.max(alignedHeight, screenHeight - SettingsData.frameEdgeInsetForSide(effectiveScreen, "bottom") - alignedY), dpr);
+            return Theme.snap(Math.max(alignedHeight, screenHeight - SettingsData.frameEdgeInsetForSide(effectiveScreen, "bottom") - _besideDockInset - alignedY), dpr);
         return alignedHeight;
     }
     readonly property real contentSurfaceHeight: launcherArcExtenderActive ? _connectedChromeHeight : alignedHeight

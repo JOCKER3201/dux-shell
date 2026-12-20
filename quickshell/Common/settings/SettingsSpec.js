@@ -2105,6 +2105,9 @@ var LOCAL_SPEC = {
     frameLauncherEdgeHover: {
         def: false
     },
+    frameLauncherBesideDock: {
+        def: true
+    },
     frameMode: {
         def: "connected"
     },

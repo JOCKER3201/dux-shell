@@ -460,6 +460,7 @@ Singleton {
     property bool frameLauncherArcExtender: Spec.SPEC.frameLauncherArcExtender.def
     onFrameLauncherArcExtenderChanged: saveSettings()
     property bool frameLauncherEdgeHover: Spec.SPEC.frameLauncherEdgeHover.def
+    property bool frameLauncherBesideDock: Spec.SPEC.frameLauncherBesideDock.def
     onFrameLauncherEdgeHoverChanged: saveSettings()
     readonly property string frameModalEmergeSide: frameLauncherEmergeSide === "top" ? "bottom" : "top"
     property string frameMode: Spec.SPEC.frameMode.def

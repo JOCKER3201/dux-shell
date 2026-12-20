@@ -455,6 +455,16 @@ Item {
                 }
 
                 SettingsToggleRow {
+                    settingKey: "frameLauncherBesideDock"
+                    tags: ["frame", "connected", "launcher", "dock", "emerge", "beside", "hide", "retract"]
+                    visible: SettingsData.frameMode === "connected"
+                    text: I18n.tr("Emerge beside the dock")
+                    description: I18n.tr("On the dock's edge the launcher slides out next to the dock instead of hiding it", "frame launcher beside dock toggle description")
+                    checked: SettingsData.frameLauncherBesideDock
+                    onToggled: checked => SettingsData.set("frameLauncherBesideDock", checked)
+                }
+
+                SettingsToggleRow {
                     settingKey: "frameLauncherArcExtender"
                     tags: ["frame", "connected", "launcher", "arc", "extender", "center"]
                     visible: SettingsData.frameMode === "connected"
