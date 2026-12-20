@@ -41,6 +41,13 @@ untouched.
    under the launcher; each shows up once its plugin is installed. Pinned
    dock apps, the wallpaper and plugin settings are kept elsewhere (session
    state, plugin files) and are not part of it.
+7. `07-workspaces-keep-shown.patch`: with "Show occupied workspaces only",
+   a workspace that a monitor shows stays in the switcher even when it is
+   empty. Before, only the focused one did, so an empty workspace blinked out
+   and back when Hyprland moved focus to another monitor for a moment (it
+   does that when the launcher lets go of the keyboard), and it disappeared
+   while another monitor had focus.
+
 ## patch.sh
 
 `patch.sh` applies the series in `patches/` (in file name order) to a DMS
