@@ -151,16 +151,23 @@ FocusScope {
     property var contextMenu
     property var trashContextMenu
 
+    // A side taskbar starts below a top bar and ends above a bottom bar, so
+    // horizontal bars keep the screen corners (the bars no longer inset for it).
     readonly property real primaryStartInset: {
         if (isVertical && config.mode === "taskbar")
-            return 0;
+            return ShellLayout.dockAdjacentThickness(screen, "top");
         return Math.max(config.mode === "taskbar" ? 0 : dockGeometry.frameInset, SettingsData.taskbarInsetForEdge(screen, isVertical ? "top" : "left"));
     }
     readonly property real primaryEndInset: {
         if (isVertical && config.mode === "taskbar")
-            return 0;
+            return ShellLayout.dockAdjacentThickness(screen, "bottom");
         return Math.max(config.mode === "taskbar" ? 0 : dockGeometry.frameInset, SettingsData.taskbarInsetForEdge(screen, isVertical ? "bottom" : "right"));
     }
+    // The frame still paints a side taskbar's chrome from the screen edge, under
+    // the bar bands it now starts after, so the dock joins a bar with the same
+    // rounded fillet as before and its own rounded corners stay hidden.
+    readonly property real chromeStartLead: isVertical && config.mode === "taskbar" ? primaryStartInset : 0
+    readonly property real chromeEndLead: isVertical && config.mode === "taskbar" ? primaryEndInset : 0
     readonly property real availablePrimary: Math.max(0, (isVertical ? height : width) - (dockGeometry.margin + (usesConnectedFrameChrome ? 0 : borderThickness) + notchRadius) * 2 - primaryStartInset - primaryEndInset)
     readonly property var shapeTarget: ({
             width: dockBackground.targetWidth,
@@ -276,9 +283,9 @@ FocusScope {
         const presented = dock.geometryReady && (hostWindow?.visible ?? true) && (dock.reveal || dock.slideRunning) && dock.hasApps;
         const phase = !presented ? "hidden" : ((!dock.reveal && dock.slideRunning) ? "closing" : (dock.slideRunning ? "opening" : "open"));
         const bodyX = dock._dockWindowOriginX() + dockBackground.x + dockContainer.x + dockMouseArea.x + dockCore.x;
-        const bodyY = dock._dockWindowOriginY() + dockBackground.y + dockContainer.y + dockMouseArea.y + dockCore.y;
+        const bodyY = dock._dockWindowOriginY() + dockBackground.y + dockContainer.y + dockMouseArea.y + dockCore.y - dock.chromeStartLead;
         const bodyW = dock.hasApps ? dockBackground.width : 0;
-        const bodyH = dock.hasApps ? dockBackground.height : 0;
+        const bodyH = dock.hasApps ? dockBackground.height + dock.chromeStartLead + dock.chromeEndLead : 0;
         dockLease.publish({
             "kind": "dock",
             "screenName": dock._dockScreenName,
@@ -788,7 +795,9 @@ FocusScope {
                     readonly property real alongLength: (dock.isVertical ? surfaceMotion.currentHeight : surfaceMotion.currentWidth) + widgetStrip.totalMagnificationExpansion
                     // The joins butt against a notch body, so both of its ends sit on device pixels.
                     readonly property real alongSize: dock.notch ? Theme.snap(alongLength, dock.screenScale) : alongLength
-                    readonly property real alongCentre: ((dock.isVertical ? parent.height : parent.width) - alongSize + dock.primaryStartInset - dock.primaryEndInset) / 2
+                    // dockMouseArea already sits between the insets; adding them here again
+                    // shifted the body by half their difference whenever they differed.
+                    readonly property real alongCentre: ((dock.isVertical ? parent.height : parent.width) - alongSize) / 2
                     readonly property real alongOrigin: dock.isVertical ? dockMouseArea.y : dockMouseArea.x
                     readonly property real alongStart: dock.notch ? Theme.snap(alongOrigin + alongCentre, dock.screenScale) - alongOrigin : Math.round(alongCentre)
                     x: !dock.isVertical ? alongStart : (dock.config.position === SettingsData.Position.Right ? parent.width - width - dockGeometry.bodyEdgeMargin : dockGeometry.bodyEdgeMargin)

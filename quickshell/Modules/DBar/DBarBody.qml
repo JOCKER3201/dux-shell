@@ -890,8 +890,10 @@ Item {
     readonly property bool hasAdjacentLeftBar: !isVertical && ShellLayout.adjacentBar(screen, "left", barConfig) !== null
     readonly property bool hasAdjacentRightBar: !isVertical && ShellLayout.adjacentBar(screen, "right", barConfig) !== null
 
-    readonly property real taskbarStartInset: SettingsData.taskbarInsetForEdge(screen, isVertical ? "top" : "left")
-    readonly property real taskbarEndInset: SettingsData.taskbarInsetForEdge(screen, isVertical ? "bottom" : "right")
+    // Horizontal bars span the full width: a left or right taskbar dock starts
+    // below or above them instead (see DockBody.primaryStartInset).
+    readonly property real taskbarStartInset: isVertical ? SettingsData.taskbarInsetForEdge(screen, "top") : 0
+    readonly property real taskbarEndInset: isVertical ? SettingsData.taskbarInsetForEdge(screen, "bottom") : 0
 
     readonly property real barSurfaceThickness: Theme.px(effectiveBarThickness + surfaceSpacing + ((renderBarConfig?.gothCornersEnabled ?? false) && !hasMaximizedToplevel && spansEdge ? _wingR : 0), _dpr) + _shadowBuffer
     readonly property bool islandSheetOut: islandHost?.sheetOut ?? false
