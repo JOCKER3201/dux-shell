@@ -45,21 +45,27 @@ function getSectionBounds(flatModel, sectionId) {
     };
 }
 
-function getGridColumns(viewMode, gridColumns, iconColumns) {
+// columnScale > 1 (a fullscreen launcher) keeps the cell size and adds columns.
+function getGridColumns(viewMode, gridColumns, iconColumns, columnScale) {
+    var columns;
     switch (viewMode) {
     case "tile":
-        return 3;
+        columns = 3;
+        break;
     case "grid":
-        return gridColumns;
+        columns = gridColumns;
+        break;
     case "icons":
-        return iconColumns;
+        columns = iconColumns;
+        break;
     default:
         // A row is one line of any length, so Up/Down always leave it
         return viewMode === "row" ? 1e9 : 1;
     }
+    return columnScale > 1 ? Math.max(columns, Math.floor(columns * columnScale)) : columns;
 }
 
-function calculateNextIndex(flatModel, selectedFlatIndex, sectionId, viewMode, gridColumns, getSectionViewModeFn, iconColumns) {
+function calculateNextIndex(flatModel, selectedFlatIndex, sectionId, viewMode, gridColumns, getSectionViewModeFn, iconColumns, columnScale) {
     if (flatModel.length === 0)
         return selectedFlatIndex;
 
@@ -76,7 +82,7 @@ function calculateNextIndex(flatModel, selectedFlatIndex, sectionId, viewMode, g
     }
 
     var bounds = getSectionBounds(flatModel, entry.sectionId);
-    var cols = getGridColumns(actualViewMode, gridColumns, iconColumns);
+    var cols = getGridColumns(actualViewMode, gridColumns, iconColumns, columnScale);
     var posInSection = selectedFlatIndex - bounds.start;
     var newPosInSection = posInSection + cols;
 
@@ -94,7 +100,7 @@ function calculateNextIndex(flatModel, selectedFlatIndex, sectionId, viewMode, g
     return nextSection !== -1 ? nextSection : selectedFlatIndex;
 }
 
-function calculatePrevIndex(flatModel, selectedFlatIndex, sectionId, viewMode, gridColumns, getSectionViewModeFn, iconColumns) {
+function calculatePrevIndex(flatModel, selectedFlatIndex, sectionId, viewMode, gridColumns, getSectionViewModeFn, iconColumns, columnScale) {
     if (flatModel.length === 0)
         return selectedFlatIndex;
 
@@ -111,7 +117,7 @@ function calculatePrevIndex(flatModel, selectedFlatIndex, sectionId, viewMode, g
     }
 
     var bounds = getSectionBounds(flatModel, entry.sectionId);
-    var cols = getGridColumns(actualViewMode, gridColumns, iconColumns);
+    var cols = getGridColumns(actualViewMode, gridColumns, iconColumns, columnScale);
     var posInSection = selectedFlatIndex - bounds.start;
     var newPosInSection = posInSection - cols;
 

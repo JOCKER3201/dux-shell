@@ -197,6 +197,16 @@ Item {
                     }
                 }
 
+                SettingsToggleRow {
+                    settingKey: "dankLauncherV2Fullscreen"
+                    tags: ["launcher", "size", "fullscreen", "full", "screen", "grid"]
+                    enabled: !root.spotlightIgnoresSize
+                    text: I18n.tr("Fullscreen")
+                    description: I18n.tr("Fill the space left by the bars, the frame and the dock; tiles keep the chosen size", "launcher fullscreen toggle description")
+                    checked: SettingsData.dankLauncherV2Fullscreen
+                    onToggled: checked => SettingsData.set("dankLauncherV2Fullscreen", checked)
+                }
+
                 SettingsSliderRow {
                     settingKey: "appLauncherGridColumns"
                     tags: ["launcher", "grid", "columns", "layout"]

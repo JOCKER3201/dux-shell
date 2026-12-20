@@ -41,6 +41,8 @@ Item {
     property var pluginViewPreferences: ({})
     property int gridColumns: SettingsData.appLauncherGridColumns
     property int iconColumns: SettingsData.appLauncherIconColumns
+    // Above 1 the launcher is wider than its chosen size (fullscreen) and grids gain columns.
+    property real columnScale: 1
     property int viewModeVersion: 0
     property string viewModeContext: "spotlight"
     property bool forceLinearNavigation: false
@@ -2955,7 +2957,7 @@ Item {
     }
 
     function getGridColumns(sectionId) {
-        return Nav.getGridColumns(getSectionViewMode(sectionId), gridColumns, iconColumns);
+        return Nav.getGridColumns(getSectionViewMode(sectionId), gridColumns, iconColumns, columnScale);
     }
 
     function _cancelPendingSelectionReset() {
@@ -2975,12 +2977,12 @@ Item {
     // A row is crossed with Left/Right; Up/Down always leave it, even in linear navigation
     function selectNext() {
         var linear = forceLinearNavigation && getCurrentSectionViewMode() !== "row";
-        _moveSelection(linear ? Nav.findNextNonHeaderIndex(flatModel, selectedFlatIndex + 1) : Nav.calculateNextIndex(flatModel, selectedFlatIndex, null, null, gridColumns, getSectionViewMode, iconColumns));
+        _moveSelection(linear ? Nav.findNextNonHeaderIndex(flatModel, selectedFlatIndex + 1) : Nav.calculateNextIndex(flatModel, selectedFlatIndex, null, null, gridColumns, getSectionViewMode, iconColumns, columnScale));
     }
 
     function selectPrevious() {
         var linear = forceLinearNavigation && getCurrentSectionViewMode() !== "row";
-        _moveSelection(linear ? Nav.findPrevNonHeaderIndex(flatModel, selectedFlatIndex - 1) : Nav.calculatePrevIndex(flatModel, selectedFlatIndex, null, null, gridColumns, getSectionViewMode, iconColumns));
+        _moveSelection(linear ? Nav.findPrevNonHeaderIndex(flatModel, selectedFlatIndex - 1) : Nav.calculatePrevIndex(flatModel, selectedFlatIndex, null, null, gridColumns, getSectionViewMode, iconColumns, columnScale));
     }
 
     function selectRight() {

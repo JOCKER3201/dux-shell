@@ -1006,6 +1006,9 @@ var LOCAL_SPEC = {
     dankLauncherV2Size: {
         def: "compact"
     },
+    dankLauncherV2Fullscreen: {
+        def: false
+    },
     dankLauncherV2ShowSourceBadges: {
         def: true
     },

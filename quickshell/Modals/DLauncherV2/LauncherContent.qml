@@ -72,6 +72,7 @@ FocusScope {
         id: controller
         active: root.parentModal ? (root.parentModal.spotlightOpen || root.parentModal.isClosing) : true
         retainResultsOnClose: !SettingsData.dankLauncherV2UnloadOnClose
+        columnScale: root.parentModal?.launcherColumnScale ?? 1
         viewModeContext: root.viewModeContext
 
         onItemExecuted: {

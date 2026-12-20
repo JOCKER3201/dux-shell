@@ -106,8 +106,32 @@ Item {
     readonly property int baseWidth: LauncherMetrics.sizeWidth(_dmenuSizeOverride || SettingsData.dankLauncherV2Size)
     readonly property int baseHeight: LauncherMetrics.sizeHeight(_dmenuSizeOverride || SettingsData.dankLauncherV2Size, paintedBorderWidth, !_dmenuActive && LauncherMetrics.footerShown(SettingsData.dankLauncherV2Size))
     readonly property real _contentImplicitH: launcherContentLoader.item?.implicitHeight ?? LauncherMetrics.pillHeight
-    readonly property int modalWidth: Math.min(spotlight ? (_dmenuSizeOverride ? LauncherMetrics.sizeWidth(_dmenuSizeOverride) : LauncherMetrics.spotlightWidth) : baseWidth, screenWidth - LauncherMetrics.screenMargin)
-    readonly property int modalHeight: spotlight ? _contentImplicitH : Math.min(baseHeight, screenHeight - LauncherMetrics.screenMargin)
+    readonly property int modalWidth: fullscreenLauncher ? _fullscreenRect.width : Math.min(spotlight ? (_dmenuSizeOverride ? LauncherMetrics.sizeWidth(_dmenuSizeOverride) : LauncherMetrics.spotlightWidth) : baseWidth, screenWidth - LauncherMetrics.screenMargin)
+    readonly property int modalHeight: fullscreenLauncher ? _fullscreenRect.height : (spotlight ? _contentImplicitH : Math.min(baseHeight, screenHeight - LauncherMetrics.screenMargin))
+
+    // Fullscreen fills what the bars, the frame and the docks leave free; the
+    // spotlight bar and dmenu mode keep their own size.
+    readonly property bool fullscreenLauncher: SettingsData.dankLauncherV2Fullscreen && !spotlight && !_dmenuActive
+    // Keeps the tile size of the chosen launcher size by adding grid columns.
+    readonly property real launcherColumnScale: fullscreenLauncher ? Math.max(1, modalWidth / Math.max(1, baseWidth)) : 1
+
+    function _fullscreenInset(side) {
+        if (!effectiveScreen)
+            return 0;
+        const band = Math.max(SettingsData.frameEdgeInsetForSide(effectiveScreen, side), ShellLayout.edge(effectiveScreen, side)?.reservation ?? 0);
+        // A connected launcher retracts the dock on its own edge and covers that space too.
+        const dockRetracts = frameOwnsConnectedChrome && resolvedConnectedBarSide === side;
+        const dock = SettingsData.dockOccupiesSide(effectiveScreen, side) && !dockRetracts ? SettingsData.dockReservationForEdge(effectiveScreen, side) : 0;
+        return band + dock;
+    }
+
+    readonly property rect _fullscreenRect: {
+        const left = _fullscreenInset("left");
+        const right = _fullscreenInset("right");
+        const top = _fullscreenInset("top");
+        const bottom = _fullscreenInset("bottom");
+        return Qt.rect(left, top, Math.max(0, screenWidth - left - right), Math.max(0, screenHeight - top - bottom));
+    }
 
     readonly property string preferredConnectedBarSide: SettingsData.frameLauncherEmergeSide
 
@@ -118,7 +142,7 @@ Item {
 
     property bool _overStackedModal: false
     readonly property bool frameOwnsConnectedChrome: frameConnectedMode && resolvedConnectedBarSide !== "" && !_overStackedModal && effectiveLauncherLayer === WlrLayer.Top && CompositorService.canShareConnectedFrameChromeForScreen(effectiveScreen)
-    readonly property bool launcherArcExtenderActive: frameOwnsConnectedChrome && SettingsData.frameLauncherArcExtender && (resolvedConnectedBarSide === "top" || resolvedConnectedBarSide === "bottom")
+    readonly property bool launcherArcExtenderActive: frameOwnsConnectedChrome && !fullscreenLauncher && SettingsData.frameLauncherArcExtender && (resolvedConnectedBarSide === "top" || resolvedConnectedBarSide === "bottom")
 
     function _dockOccupiesSide(side) {
         return SettingsData.dockOccupiesSide(root.effectiveScreen, side);
@@ -168,6 +192,8 @@ Item {
     }
 
     readonly property real modalX: {
+        if (fullscreenLauncher)
+            return _fullscreenRect.x;
         if (frameOwnsConnectedChrome)
             return _connectedModalPos.x;
         if (!spotlight)
@@ -178,6 +204,8 @@ Item {
         return insetL + Math.max(0, (usable - modalWidth) / 2);
     }
     readonly property real modalY: {
+        if (fullscreenLauncher)
+            return _fullscreenRect.y;
         if (frameOwnsConnectedChrome)
             return _connectedModalPos.y;
         if (!spotlight)

@@ -36,8 +36,8 @@ Variants {
             readonly property real _launcherBaseH: SettingsData.dankLauncherV2Size === "micro" ? 480 : (SettingsData.dankLauncherV2Size === "medium" ? 720 : (SettingsData.dankLauncherV2Size === "large" ? 860 : 600))
             readonly property real screenW: zoneLoader.modelData?.width ?? 0
             readonly property real screenH: zoneLoader.modelData?.height ?? 0
-            readonly property real spanW: Math.round(Math.min(_launcherBaseW, screenW - 100) * 1.1)
-            readonly property real spanH: Math.round(Math.min(_launcherBaseH, screenH - 100) * 1.1)
+            readonly property real spanW: SettingsData.dankLauncherV2Fullscreen ? screenW : Math.round(Math.min(_launcherBaseW, screenW - 100) * 1.1)
+            readonly property real spanH: SettingsData.dankLauncherV2Fullscreen ? screenH : Math.round(Math.min(_launcherBaseH, screenH - 100) * 1.1)
 
             function requestLauncherOpen() {
                 if (launcherOpen || _openedForCurrentHover)
