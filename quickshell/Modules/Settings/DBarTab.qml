@@ -440,15 +440,17 @@ Item {
 
                 SettingsButtonGroupRow {
                     settingKey: "frameLauncherEmergeSide"
-                    tags: ["frame", "connected", "launcher", "modal", "emerge", "direction", "bottom", "top"]
+                    tags: ["frame", "connected", "launcher", "modal", "emerge", "direction", "bottom", "top", "left", "right"]
                     visible: SettingsData.frameMode === "connected"
                     text: I18n.tr("Launcher emerge side")
-                    model: [I18n.tr("Bottom"), I18n.tr("Top")]
-                    currentIndex: SettingsData.frameLauncherEmergeSide === "top" ? 1 : 0
+                    // Button order matches the stored values; bottom stays the fallback.
+                    readonly property var sides: ["bottom", "top", "left", "right"]
+                    model: [I18n.tr("Bottom"), I18n.tr("Top"), I18n.tr("Left"), I18n.tr("Right")]
+                    currentIndex: Math.max(0, sides.indexOf(SettingsData.frameLauncherEmergeSide))
                     onSelectionChanged: (index, selected) => {
                         if (!selected)
                             return;
-                        SettingsData.set("frameLauncherEmergeSide", index === 1 ? "top" : "bottom");
+                        SettingsData.set("frameLauncherEmergeSide", sides[index] ?? "bottom");
                     }
                 }
 
@@ -457,6 +459,7 @@ Item {
                     tags: ["frame", "connected", "launcher", "arc", "extender", "center"]
                     visible: SettingsData.frameMode === "connected"
                     text: I18n.tr("Arc extender")
+                    enabled: SettingsData.frameLauncherEmergeSide !== "left" && SettingsData.frameLauncherEmergeSide !== "right"
                     checked: SettingsData.frameLauncherArcExtender
                     onToggled: checked => SettingsData.set("frameLauncherArcExtender", checked)
                 }

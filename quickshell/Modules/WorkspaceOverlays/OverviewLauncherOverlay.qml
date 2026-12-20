@@ -329,6 +329,7 @@ Scope {
                     id: spotlightContainer
 
                     readonly property string connectedEmergeSide: SettingsData.frameLauncherEmergeSide || "bottom"
+                    readonly property bool _connectedSideways: connectedEmergeSide === "left" || connectedEmergeSide === "right"
                     readonly property real _centerY: overlayWindow.useSpotlightStyle ? LauncherMetrics.spotlightY(parent.height, 0, 0) : (parent.height - height) / 2
                     readonly property real _connectedRestY: {
                         if (!Theme.isConnectedEffect || !overlayWindow.screen)
@@ -337,10 +338,24 @@ Scope {
                         return connectedEmergeSide === "top" ? inset : parent.height - height - inset;
                     }
                     readonly property real _connectedCollapsedY: connectedEmergeSide === "top" ? -height : parent.height
+                    readonly property real _centerX: (parent.width - width) / 2
+                    readonly property real _connectedRestX: {
+                        if (!overlayWindow.screen)
+                            return _centerX;
+                        const inset = SettingsData.frameEdgeInsetForSide(overlayWindow.screen, connectedEmergeSide);
+                        return connectedEmergeSide === "left" ? inset : parent.width - width - inset;
+                    }
+                    readonly property real _connectedCollapsedX: connectedEmergeSide === "left" ? -width : parent.width
 
-                    x: Theme.snap((parent.width - width) / 2, overlayWindow.dpr)
+                    x: {
+                        if (!Theme.isConnectedEffect || !_connectedSideways)
+                            return Theme.snap(_centerX, overlayWindow.dpr);
+                        const rest = _connectedRestX;
+                        const collapsed = _connectedCollapsedX;
+                        return Theme.snap(collapsed + (rest - collapsed) * slideMorph.value, overlayWindow.dpr);
+                    }
                     y: {
-                        if (!Theme.isConnectedEffect)
+                        if (!Theme.isConnectedEffect || _connectedSideways)
                             return Theme.snap(_centerY, overlayWindow.dpr);
                         const rest = _connectedRestY;
                         const collapsed = _connectedCollapsedY;
